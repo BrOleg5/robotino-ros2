@@ -1,14 +1,22 @@
-cmake_minimum_required(VERSION 3.8)
-project(robotino_description)
+cmake_minimum_required(VERSION 3.20)
+
+# source: https://github.com/MarcTestier/ros2_cmake_test/blob/master/foo/CMakeLists.txt
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/package.xml package_xml_str)
+if(NOT package_xml_str MATCHES "<name>([A-Za-z0-9_]+)</name>")
+  message(FATAL_ERROR "Could not parse project name from package.xml.")
+endif()
+set(PACKAGE_NAME ${CMAKE_MATCH_1})
+if(NOT package_xml_str MATCHES "<version>([0-9]+\.[0-9]+\.[0-9]+)</version>")
+  message(FATAL_ERROR "Could not parse project version from package.xml.")
+endif()
+set(PACKAGE_VERSION ${CMAKE_MATCH_1})
+
+project(${PACKAGE_NAME} VERSION ${PACKAGE_VERSION})
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY launch model rviz
-  DESTINATION share/${PROJECT_NAME}
-)
-
-install(FILES robotino.urdf
+install(DIRECTORY launch meshes rviz urdf
   DESTINATION share/${PROJECT_NAME}
 )
 
